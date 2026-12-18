@@ -7,7 +7,8 @@ import * as path from 'path';
 // ============================================================
 // Configuration — Actual Deployed Contracts (Polygon Amoy)
 // ============================================================
-const AMOY_RPC_URL = 'https://polygon-amoy-bor-rpc.publicnode.com';
+const AMOY_RPC_URL =
+  process.env.AMOY_RPC_URL || 'https://polygon-amoy-bor-rpc.publicnode.com';
 
 const CONTRACTS = {
   MockCTF: '0xB81f3e0A187dFA8006b681056332d7f1b56F7c20',
