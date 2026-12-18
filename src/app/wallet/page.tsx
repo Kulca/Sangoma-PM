@@ -15,6 +15,8 @@ import { formatSngm, formatZar } from '@/lib/sandbox/money';
 import { DEMO_ZAR_PER_SNGM } from '@/lib/sandbox/config';
 import { SimulatedFundsBadge, SimulatedFundsBanner } from '@/components/SimulatedFunds';
 import ConvertPanel from '@/components/ConvertPanel';
+import ChainWalletCard from '@/components/ChainWalletCard';
+import { provisionChainWallet } from '@/lib/sandbox/chain';
 
 export const dynamic = 'force-dynamic';
 
@@ -104,6 +106,9 @@ function DisabledMoneyCard({
 export default async function WalletPage() {
   const session = await requireSandboxSession('/wallet');
   const wallet = await getWalletSnapshot(session.subject);
+  // Creates the address if missing and retries a pending funding send. Never
+  // throws: the demo ZAR wallet renders whatever the chain does.
+  const chainWallet = await provisionChainWallet(session.subject);
 
   return (
     <div className="min-h-screen bg-[#faf9f6] pb-32">
@@ -142,6 +147,11 @@ export default async function WalletPage() {
               Demo rate: R{DEMO_ZAR_PER_SNGM.toFixed(2)} = 1 SNGM
             </span>
             <span className="bg-white/10 px-3 py-1 rounded-full">
+              {chainWallet.polFormatted === null
+                ? 'Amoy POL: —'
+                : `${chainWallet.polFormatted} POL on Amoy`}
+            </span>
+            <span className="bg-white/10 px-3 py-1 rounded-full">
               {session.displayName} · {session.email}
             </span>
           </div>
@@ -151,7 +161,9 @@ export default async function WalletPage() {
       <div className="max-w-4xl mx-auto px-6 -mt-6">
         <SimulatedFundsBanner className="mb-6" />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <ChainWalletCard wallet={chainWallet} />
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
           <ConvertPanel
             direction="zar_to_sngm"
             title="Convert ZAR → SNGM"
