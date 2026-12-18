@@ -8,7 +8,10 @@ export const getSafeAuthPack = async () => {
       blockExplorerUrl: 'https://amoy.polygonscan.com',
       chainId: '0x13882',
       displayName: 'Polygon Amoy Testnet',
-      rpcTarget: 'https://rpc-amoy.polygon.technology',
+      rpcTarget:
+        process.env.NEXT_PUBLIC_AMOY_RPC_URL ||
+        process.env.AMOY_RPC_URL ||
+        'https://polygon-amoy-bor-rpc.publicnode.com',
       ticker: 'POL',
       tickerName: 'Polygon ecosystem token',
     },

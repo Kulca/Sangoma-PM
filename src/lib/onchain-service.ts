@@ -3,7 +3,8 @@ import { mockMarkets } from './mock-data';
 import { ethers } from 'ethers';
 
 // ---- Configuration ----
-const AMOY_RPC_URL = 'https://rpc-amoy.polygon.technology/';
+const AMOY_RPC_URL =
+  process.env.AMOY_RPC_URL || 'https://polygon-amoy-bor-rpc.publicnode.com';
 const CTF_ADDRESS = '0xB81f3e0A187dFA8006b681056332d7f1b56F7c20';
 const COLLATERAL_ADDRESS = '0x41E94Eb019C0762f9Bfcf9Fb1E58725BfB0e7582';
 const FACTORY_ADDRESS = '0x529da260602643B4895CcDBCD82DB0FCE369577a';
