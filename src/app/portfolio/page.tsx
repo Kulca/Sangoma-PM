@@ -4,6 +4,7 @@ import { requireSandboxSession } from '@/lib/sandbox/guard';
 import { getWalletSnapshot } from '@/lib/sandbox/wallet';
 import { signOutAction } from '@/lib/sandbox/actions';
 import { formatSngm, formatZar } from '@/lib/sandbox/money';
+import { listTradesForUser, shortHash } from '@/lib/sandbox/trades';
 import { SimulatedFundsBadge, SimulatedFundsBanner } from '@/components/SimulatedFunds';
 
 export const dynamic = 'force-dynamic';
@@ -11,6 +12,7 @@ export const dynamic = 'force-dynamic';
 export default async function PortfolioPage() {
   const session = await requireSandboxSession('/portfolio');
   const wallet = await getWalletSnapshot(session.subject);
+  const trades = await listTradesForUser(session.subject);
 
   return (
     <div className="min-h-screen bg-[#faf9f6] pb-32">
@@ -104,14 +106,73 @@ export default async function PortfolioPage() {
                       <th className="px-8 py-5 text-[10px] font-black uppercase text-gray-400 tracking-widest text-right">
                         Price
                       </th>
+                      <th className="px-8 py-5 text-[10px] font-black uppercase text-gray-400 tracking-widest">
+                        Amoy receipt
+                      </th>
                     </tr>
                   </thead>
                   <tbody className="divide-y-2 divide-gray-50">
-                    <tr>
-                      <td colSpan={4} className="px-8 py-12 text-center text-gray-400 font-bold">
-                        No trades yet.
-                      </td>
-                    </tr>
+                    {trades.length === 0 ? (
+                      <tr>
+                        <td colSpan={5} className="px-8 py-12 text-center text-gray-400 font-bold">
+                          No trades yet.
+                        </td>
+                      </tr>
+                    ) : (
+                      trades.map((t) => (
+                        <tr key={t.id}>
+                          <td className="px-8 py-5">
+                            <div className="font-bold text-sangoma-green text-sm">
+                              {t.marketName ?? shortHash(t.marketId)}
+                            </div>
+                            {t.outcomeLabel ? (
+                              <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                                {t.outcomeLabel}
+                              </div>
+                            ) : null}
+                          </td>
+                          <td className="px-8 py-5">
+                            <span
+                              className={`text-[10px] font-black uppercase tracking-widest px-2 py-1 rounded-full ${
+                                t.side === 'buy'
+                                  ? 'bg-sangoma-green/10 text-sangoma-green'
+                                  : 'bg-red-50 text-red-600'
+                              }`}
+                            >
+                              {t.side}
+                            </span>
+                          </td>
+                          <td className="px-8 py-5 text-right font-bold text-sm text-sangoma-earth">
+                            {formatSngm(t.sizeMicro)}
+                          </td>
+                          <td className="px-8 py-5 text-right font-bold text-sm text-sangoma-earth">
+                            {formatSngm(t.priceMicro)}
+                          </td>
+                          <td className="px-8 py-5">
+                            {t.txUrl ? (
+                              <div>
+                                <a
+                                  href={t.txUrl}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  className="text-xs font-black text-sangoma-gold underline break-all"
+                                >
+                                  Amoy receipt ↗
+                                </a>
+                                <div className="text-[10px] font-bold text-gray-400 mt-1">
+                                  batch {t.batchId ? shortHash(t.batchId) : '—'} · block{' '}
+                                  {t.blockNumber ?? '—'}
+                                </div>
+                              </div>
+                            ) : (
+                              <span className="text-[10px] font-black uppercase tracking-widest text-gray-400">
+                                settling
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      ))
+                    )}
                   </tbody>
                 </table>
               </div>
