@@ -43,3 +43,32 @@ export const SIMULATED_FUNDS_BANNER =
 
 /** Short form for badges next to a balance. */
 export const SIMULATED_FUNDS_BADGE = 'Simulated funds';
+
+// ---------------------------------------------------------------------------
+// Amoy testnet wallet (per account)
+// ---------------------------------------------------------------------------
+
+/** Polygon Amoy. A testnet: POL here has no monetary value. */
+export const AMOY_RPC_URL =
+  process.env.AMOY_RPC_URL || 'https://polygon-amoy-bor-rpc.publicnode.com';
+export const AMOY_CHAIN_ID = 80002;
+export const AMOY_EXPLORER = 'https://amoy.polygonscan.com';
+
+/** Every new account's address is funded with this much test POL. */
+export const WALLET_FUNDING_POL = 0.2;
+
+/** Key used to encrypt per-user wallet keys at rest. Env wins; else this file. */
+export const KEY_ENC_SECRET_FILE =
+  process.env.SANDBOX_KEY_ENC_SECRET_FILE ||
+  '/home/team/shared/.sandbox_key_enc_secret';
+
+/**
+ * Where the platform funding key lives when it is not in the environment.
+ * The key itself is read server-side only and never logged.
+ */
+export const PLATFORM_KEY_ENV_FILE =
+  process.env.SANDBOX_FUNDER_ENV_FILE ||
+  '/home/agent-devops-engineer/sangoma-contracts/.env';
+
+/** The line under every on-chain figure on the wallet page. */
+export const AMOY_TESTNET_NOTICE = 'Amoy testnet — no monetary value';

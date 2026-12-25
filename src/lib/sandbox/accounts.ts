@@ -14,6 +14,7 @@ import {
 } from './config';
 import { hashPassword, verifyPassword } from './password';
 import { ensureSandboxSchema, q, run, select, transaction } from './sqlite';
+import { provisionChainWallet } from './chain';
 import type { Identity } from './session';
 
 export interface SandboxUser {
@@ -147,6 +148,15 @@ export async function createSandboxAccount(input: {
     return { ok: false, code: 'unavailable', error: 'Could not create the account. Try again shortly.' };
   }
 
+  // The account exists from here on. The Amoy address is created and funded
+  // next; a chain failure must never undo the account — the wallet is left
+  // marked 'pending' and the wallet page retries the funding send.
+  try {
+    await provisionChainWallet(userId);
+  } catch (err) {
+    console.warn('sandbox: chain wallet provisioning failed, will retry', err);
+  }
+
   return {
     ok: true,
     identity: { provider: 'password', subject: userId, email, displayName },
@@ -218,6 +228,13 @@ export async function getOrCreateUserFromIdentity(identity: {
                ${openingZarMicro}, 0, ${openingZarMicro}, 0, ${DEMO_ZAR_PER_SNGM},
                ${q('Sandbox demo wallet opened with R10,500.00 of simulated funds.')}, ${q(now)});`,
   ]);
+
+  try {
+    await provisionChainWallet(userId);
+  } catch (err) {
+    console.warn('sandbox: chain wallet provisioning failed, will retry', err);
+  }
+
   return {
     id: userId,
     email: identity.email.toLowerCase(),
