@@ -1,0 +1,15 @@
+{
+  "name": "sangoma-sandbox-services",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Matching engine and Amoy settlement batcher for the Sangoma sandbox",
+  "scripts": {
+    "engine": "node matching-engine/engine.ts",
+    "batcher": "node batcher/batcher.ts"
+  },
+  "dependencies": {
+    "ethers": "^6.17.0",
+    "ws": "^8.21.0"
+  }
+}

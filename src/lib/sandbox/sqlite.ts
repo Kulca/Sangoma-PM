@@ -137,6 +137,52 @@ CREATE TABLE IF NOT EXISTS sandbox_transactions (
 );
 CREATE INDEX IF NOT EXISTS idx_sandbox_tx_user
   ON sandbox_transactions (user_id, created_at DESC);
+
+-- Fills from the matching engine, settled on Amoy in batches by the batcher
+-- (services/batcher). Same DDL as services/shared/db.ts.
+CREATE TABLE IF NOT EXISTS sandbox_trades (
+  id                TEXT PRIMARY KEY,              -- matching-engine trade id
+  market_id         TEXT NOT NULL,                 -- bytes32 questionId on Amoy
+  market_name       TEXT,
+  outcome_token_id  TEXT,
+  outcome_label     TEXT,
+  buyer_user_id     TEXT NOT NULL,
+  seller_user_id    TEXT NOT NULL,
+  buyer_address     TEXT,
+  seller_address    TEXT,
+  price_micro       INTEGER NOT NULL,              -- price per share * 1e6
+  size_micro        INTEGER NOT NULL,              -- shares * 1e6
+  fee_micro         INTEGER NOT NULL DEFAULT 0,
+  executed_at       TEXT NOT NULL,
+  status            TEXT NOT NULL DEFAULT 'pending', -- pending | settling | settled | failed
+  batch_id          TEXT,
+  tx_hash           TEXT,
+  block_number      INTEGER,
+  settled_at        TEXT,
+  attempts          INTEGER NOT NULL DEFAULT 0,
+  last_error        TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_sandbox_trades_buyer
+  ON sandbox_trades (buyer_user_id, executed_at DESC);
+CREATE INDEX IF NOT EXISTS idx_sandbox_trades_seller
+  ON sandbox_trades (seller_user_id, executed_at DESC);
+CREATE INDEX IF NOT EXISTS idx_sandbox_trades_status
+  ON sandbox_trades (status);
+
+CREATE TABLE IF NOT EXISTS sandbox_batches (
+  batch_id     TEXT PRIMARY KEY,
+  trade_ids    TEXT NOT NULL,                      -- JSON array of sandbox_trades.id
+  status       TEXT NOT NULL,                      -- submitted | failed | settled
+  tx_hash      TEXT,
+  block_number INTEGER,
+  attempts     INTEGER NOT NULL DEFAULT 0,
+  last_error   TEXT,
+  created_at   TEXT NOT NULL,
+  next_try_at  TEXT,
+  settled_at   TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_sandbox_batches_status
+  ON sandbox_batches (status);
 `;
 
 let schemaReady: Promise<void> | null = null;
