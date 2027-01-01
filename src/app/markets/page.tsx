@@ -8,18 +8,14 @@ import { headerFunds } from '@/lib/sandbox/guard';
 
 export const dynamic = 'force-dynamic';
 
-const CATEGORIES = ['All', 'Infrastructure', 'Economics', 'Finance', 'Sports', 'Water', 'Energy', 'Politics'] as const;
+const CATEGORIES = ['All', 'Economics', 'Finance', 'Consumer', 'Energy', 'Water', 'Sports', 'Politics', 'Infrastructure'] as const;
 
 export default async function MarketsPage() {
   const espStatus = await getESPStatus();
   const funds = await headerFunds();
   // Use onchain service with silent mock fallback
   const fetchedMarkets = await getMarkets();
-  const marketsWithGovernance = fetchedMarkets.map(m => {
-    if (m.id === 'uma-market-1') return { ...m, status: 'uma_proposed' as const };
-    if (m.id === 'uma-market-2') return { ...m, status: 'uma_challenged' as const };
-    return m;
-  });
+  const marketsWithGovernance = fetchedMarkets;
 
   return (
     <main className="min-h-screen pb-24 bg-sangoma-cream/30">

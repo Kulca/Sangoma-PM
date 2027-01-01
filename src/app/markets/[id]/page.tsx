@@ -1,10 +1,10 @@
-import { getMarketById } from '@/lib/mock-data';
+import { getMarketById } from '@/lib/onchain-service';
 import { notFound } from 'next/navigation';
 import TradePanel from '@/components/TradePanel';
 import OrderBook from '@/components/OrderBook';
 import ProbabilityChart from '@/components/ProbabilityChart';
 import Link from 'next/link';
-import { ArrowLeft, Share2, Info, ShieldCheck, Globe, AlertTriangle, Scale } from 'lucide-react';
+import { ArrowLeft, Share2, Info, ShieldCheck, Globe, AlertTriangle, Scale, ExternalLink, Gavel } from 'lucide-react';
 import { SimulatedFundsBadge } from '@/components/SimulatedFunds';
 
 export default async function MarketPage({ params }: { params: Promise<{ id: string }> }) {
@@ -104,8 +104,33 @@ export default async function MarketPage({ params }: { params: Promise<{ id: str
                 <p className="font-medium leading-relaxed">{market.description}</p>
                 <div className="mt-6 p-4 bg-gray-50 rounded-2xl border border-gray-100">
                   <h4 className="text-xs font-black uppercase mb-2">Resolution Source</h4>
-                  <p className="text-xs font-bold text-gray-500">This market will resolve based on official statements from the relevant authorities and reputable news outlets (News24, Daily Maverick, etc.).</p>
+                  {market.source_url ? (
+                    <a
+                      href={market.source_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-sangoma-green underline break-all hover:text-sangoma-gold"
+                    >
+                      {market.source_url}
+                      <ExternalLink size={12} className="shrink-0" />
+                    </a>
+                  ) : (
+                    <p className="text-xs font-bold text-gray-500">This market will resolve based on official statements from the relevant authorities and reputable news outlets (News24, Daily Maverick, etc.).</p>
+                  )}
                 </div>
+                {market.resolution_rule && (
+                  <div className="mt-4 p-4 bg-sangoma-green/5 rounded-2xl border border-sangoma-green/10">
+                    <h4 className="text-xs font-black uppercase mb-2 flex items-center gap-1.5">
+                      <Gavel size={12} /> Resolution Rule
+                    </h4>
+                    <p className="text-xs font-bold text-sangoma-earth leading-relaxed">{market.resolution_rule}</p>
+                    {market.resolves_at && (
+                      <p className="text-[10px] font-black uppercase tracking-widest text-gray-400 mt-3">
+                        Resolves {new Date(`${market.resolves_at}T00:00:00Z`).toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
             </div>
 

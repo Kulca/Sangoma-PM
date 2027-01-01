@@ -26,9 +26,18 @@ export interface Market {
   id: string;
   title: string;
   description: string;
-  category: 'Energy' | 'Politics' | 'Economics' | 'Water' | 'Logistics' | 'Infrastructure' | 'Finance' | 'Sports';
+  category: 'Energy' | 'Politics' | 'Economics' | 'Water' | 'Logistics' | 'Infrastructure' | 'Finance' | 'Sports' | 'Consumer';
   status: MarketStatus;
   resolution_date: string;
+  /** ISO date the market resolves. */
+  resolves_at?: string;
+  /** Public source the outcome is read from. */
+  source_url?: string;
+  /** One-sentence resolution rule, including the late-publication fallback. */
+  resolution_rule?: string;
+  /** bytes32 questionId on Amoy (keccak256 of the slug) — the market's id. */
+  conditionId?: string;
+  slug?: string;
   resolved_at?: string;
   outcome_tokens?: OutcomeToken[];
   disputed_at?: string;
