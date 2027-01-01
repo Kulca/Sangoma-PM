@@ -1,4 +1,4 @@
-import { mockMarkets } from '@/lib/mock-data';
+import { getMarkets } from '@/lib/onchain-service';
 import MarketCard from '@/components/MarketCard';
 import { getESPStatus } from '@/lib/eskom-se-push';
 import Header from '@/components/Header';
@@ -13,12 +13,8 @@ export default async function Home() {
   const funds = await headerFunds();
   const session = await optionalSession();
 
-  // Add some metadata to mock markets for the dashboard demo
-  const marketsWithGovernance = mockMarkets.map(m => {
-    if (m.id === '1') return { ...m, status: 'disputed' as const };
-    if (m.id === '2') return { ...m, is_council_verified: true };
-    return m;
-  });
+  // Every market: the three original on-chain markets plus the ten seeded ones
+  const marketsWithGovernance = await getMarkets();
 
   return (
     <main className="min-h-screen pb-24 bg-sangoma-cream/30">

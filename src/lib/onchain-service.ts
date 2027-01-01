@@ -25,26 +25,32 @@ const ORACLE_ABI = [
 // Maps condition IDs from phase6_market_deployments.json to market metadata
 // This will eventually be fetched from a contract, but for now we use a static map
 const ONCHAIN_METADATA: Record<string, Partial<Market>> = {
+  // The three original on-chain markets. Their id is the bytes32 questionId on
+  // Amoy, which is also the market_id written on sandbox trades (the test trade
+  // sits on Eskom).
   '0x674fab2004061ec5f2eb390551b6c38e37313622b56c0db74a3b93f03656c656': {
-    id: 'f0d4f4ac2f4947ba5a947a2f1bd8f14bcd420bb430ef4da1253f54f6befe6b1d',
+    id: '0x3ad8f46b02256585f7c767ddfb4266ad011560a1966cb2604dfad214a661c425',
     title: 'Eskom Stage 0 Loadshedding Streak',
     description: 'Will South Africa achieve a streak of at least 7 consecutive days at Stage 0 (Loadshedding-free) during the month of June 2026?',
     category: 'Infrastructure',
     resolution_date: '2026-06-30T23:59:59Z',
+    resolves_at: '2026-06-30',
   },
   '0x2b2e6c243577e19318d5fbf514350fef807eaae2398e0a5de7db76f418eb1fa4': {
-    id: '1f72a3789fb8b20d5633b71799dea851aea56b8a5d6ef3b441261aaf8fa7879c',
+    id: '0x0a77b446ab417982354c334f40101a70df2af810285c1a7d0a31c81fd2c79342',
     title: 'SARB Repo Rate (July 2026)',
     description: 'Will the South African Reserve Bank (SARB) increase the repo rate at its Monetary Policy Committee (MPC) meeting in July 2026?',
     category: 'Economics',
     resolution_date: '2026-07-23T23:59:59Z',
+    resolves_at: '2026-07-23',
   },
   '0x0c81b5afbd27c2c081adcfec849b5f4dce81e47d6deaf9d7f489178001aeb2bd': {
-    id: 'prop-1',
+    id: '0xf27b8b35cc739906b6849d563922f368f9a1965b75ab2bbb876bd7d5bcf6ad10',
     title: '95 Unleaded Petrol Price (August 2026)',
     description: 'Will the price of 95 Unleaded petrol in South Africa increase by more than 50 cents per litre in August 2026?',
     category: 'Economics',
     resolution_date: '2026-08-01T23:59:59Z',
+    resolves_at: '2026-08-01',
   },
 };
 
@@ -80,7 +86,7 @@ function makeOutcomeTokens(marketId: string, label: string): OutcomeToken[] {
 export async function getMarkets(): Promise<Market[]> {
   try {
     const p = getProvider();
-    if (!p) return mockMarkets;
+    if (!p) return mergeWithOnchainMetadata(mockMarkets);
 
     // Try to get the on-chain market count
     const factory = new ethers.Contract(FACTORY_ADDRESS, FACTORY_ABI, p);
@@ -96,7 +102,7 @@ export async function getMarkets(): Promise<Market[]> {
     return mergeWithOnchainMetadata(mockMarkets);
   } catch (error) {
     console.warn('[onchain] getMarkets failed, using mock data:', error);
-    return mockMarkets;
+    return mergeWithOnchainMetadata(mockMarkets);
   }
 }
 
@@ -152,7 +158,7 @@ export async function getChainStatus(): Promise<{
   }
 }
 
-// ---- Internal: merge mock data with on-chain metadata ----
+// ---- Internal: merge seeded markets with on-chain metadata ----
 function mergeWithOnchainMetadata(markets: Market[]): Market[] {
   const conditionIds = Object.keys(ONCHAIN_METADATA);
   const onchainMarkets: Market[] = conditionIds.map((conditionId, index) => {
@@ -164,6 +170,9 @@ function mergeWithOnchainMetadata(markets: Market[]): Market[] {
       category: (meta.category as Market['category']) || 'Infrastructure',
       status: 'open',
       resolution_date: meta.resolution_date || new Date(Date.now() + 30 * 86400000).toISOString(),
+      resolves_at: meta.resolves_at,
+      source_url: meta.source_url,
+      resolution_rule: meta.resolution_rule,
       outcome_tokens: makeOutcomeTokens(meta.id || `onchain-${index}`, meta.title || 'Market'),
       // Add on-chain identifiers
       conditionId,
@@ -171,15 +180,8 @@ function mergeWithOnchainMetadata(markets: Market[]): Market[] {
     } as Market;
   });
 
-  // Return on-chain markets first, then any remaining mock markets
-  const mockIds = new Set(onchainMarkets.map((m) => m.id));
-  const remainingMock = markets.filter((m) => !mockIds.has(m.id));
-  return [...onchainMarkets, ...remainingMock];
-}
-
-// Extend the Market type to include conditionId
-declare module './types' {
-  interface Market {
-    conditionId?: string;
-  }
+  // Return on-chain markets first, then the seeded markets not already listed
+  const onchainIds = new Set(onchainMarkets.map((m) => m.id));
+  const remaining = markets.filter((m) => !onchainIds.has(m.id));
+  return [...onchainMarkets, ...remaining];
 }
